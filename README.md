@@ -15,12 +15,27 @@ This repository is structured for portfolio/GitHub presentation and local reprod
 - Flask
 - Ollama (for local LLM inference)
 
+## Project Screenshots
+### System Architecture
+![System Architecture](images/flowchart.png)
+
+### Chat Interface
+![Chat Interface](images/Chatbot.png)
+
+### Analysis Result
+![Analysis Result](images/Result.png)
+
+### Generated Report
+![Report View 1](images/Report_1.png)
+![Report View 2](images/Report_2.png)
+
 ## Project Structure
 ```
 .
 ├── integrated_behavioral_chatbot.py  # Main Flask app and integrated pipeline
 ├── templates/                        # Frontend template(s)
 ├── static/                           # Static assets
+├── images/                           # README screenshots
 ├── config.json                       # Runtime configuration
 ├── requirements.txt                  # Python dependencies
 ├── knowledge_base/                   # Generated vector store (gitignored)
