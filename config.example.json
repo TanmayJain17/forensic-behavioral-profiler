@@ -1,0 +1,21 @@
+{
+  "deberta_model_path": "week3_fixed_transformer.pt",
+  "ollama_model": "llama3.2:latest",
+  "pdf_directory": "./pdfs",
+  "knowledge_directory": "./knowledge_base",
+  "flask_config": {
+    "host": "0.0.0.0",
+    "port": 5000,
+    "debug": false
+  },
+  "analysis_config": {
+    "confidence_threshold": 0.5,
+    "max_markers": 10,
+    "enable_crisis_detection": true
+  },
+  "rag_config": {
+    "chunk_size": 1000,
+    "chunk_overlap": 200,
+    "max_documents_retrieved": 5
+  }
+}

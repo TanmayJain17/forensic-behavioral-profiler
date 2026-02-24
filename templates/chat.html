@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrated Behavioral Profiling Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chat-container {
+            width: 90%;
+            max-width: 800px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .chat-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .chat-header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .status-indicator {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            width: 12px;
+            height: 12px;
+            background: #4ade80;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.assistant {
+            align-self: flex-start;
+            background: #f1f5f9;
+            color: #334155;
+            border-bottom-left-radius: 5px;
+            border-left: 4px solid #4facfe;
+        }
+
+        .message.system {
+            align-self: center;
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            font-weight: 500;
+            max-width: 90%;
+        }
+
+        .typing-indicator {
+            align-self: flex-start;
+            background: #f1f5f9;
+            padding: 15px 20px;
+            border-radius: 18px;
+            border-bottom-left-radius: 5px;
+            display: none;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #64748b;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% { opacity: 0.3; transform: scale(0.8); }
+            30% { opacity: 1; transform: scale(1); }
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .send-button, .report-button, .clear-button {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .report-button {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            border-radius: 22px;
+            width: auto;
+            padding: 0 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .clear-button {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            border-radius: 22px;
+            width: auto;
+            padding: 0 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .send-button:hover, .report-button:hover, .clear-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+
+        .marker-badge {
+            display: inline-block;
+            background: rgba(79, 172, 254, 0.1);
+            color: #1e40af;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin: 2px;
+            border: 1px solid rgba(79, 172, 254, 0.3);
+        }
+
+        .marker-badge.critical {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .marker-badge.high {
+            background: rgba(245, 158, 11, 0.1);
+            color: #d97706;
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .report-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .report-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .report-header {
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .report-section {
+            margin-bottom: 25px;
+        }
+
+        .report-section h3 {
+            color: #1e40af;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .risk-score {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .risk-low { background: #dcfce7; color: #16a34a; }
+        .risk-medium { background: #fef3c7; color: #d97706; }
+        .risk-high { background: #fee2e2; color: #dc2626; }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                width: 95%;
+                height: 95vh;
+                border-radius: 15px;
+            }
+
+            .chat-header {
+                padding: 15px;
+            }
+
+            .chat-header h1 {
+                font-size: 1.3rem;
+            }
+
+            .chat-messages {
+                padding: 15px;
+            }
+
+            .message {
+                max-width: 90%;
+                font-size: 0.9rem;
+            }
+
+            .controls {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .report-button, .clear-button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="status-indicator" id="statusIndicator"></div>
+            <h1>🧠 Behavioral Profiling Chatbot</h1>
+            <p>Integrated DeBERTa + RAG Analysis | Crisis-Aware Responses</p>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message assistant">
+                Welcome! I'm an AI counselor trained in behavioral analysis. I use advanced neural networks and forensic psychology knowledge to provide supportive, crisis-aware responses. Everything you share is confidential. Click "Start Chat" to begin.
+            </div>
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <div class="chat-input-container">
+            <div class="chat-input-wrapper">
+                <textarea 
+                    class="chat-input" 
+                    id="messageInput" 
+                    placeholder="Share what's on your mind..." 
+                    rows="1"
+                    disabled
+                ></textarea>
+                <button class="send-button" id="sendButton" disabled>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="controls">
+                <button class="report-button" id="reportButton">
+                    📊 Generate Profile Report
+                </button>
+                <button class="clear-button" id="clearButton">
+                    🗑️ Clear Session
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div class="report-modal" id="reportModal">
+        <div class="report-content">
+            <button class="close-modal" onclick="closeReportModal()">&times;</button>
+            <div class="report-header">
+                <h2>🧠 Behavioral Profile Report</h2>
+                <p id="reportDate"></p>
+            </div>
+            <div id="reportContent">
+                <!-- Report content will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chatStarted = false;
+        let analysisEnabled = false;
+
+        // DOM Elements
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const reportButton = document.getElementById('reportButton');
+        const clearButton = document.getElementById('clearButton');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const reportModal = document.getElementById('reportModal');
+
+        // Initialize chat
+        async function initializeChat() {
+            try {
+                showTyping();
+                const response = await fetch('/start_chat');
+                const data = await response.json();
+                
+                hideTyping();
+                
+                if (data.error) {
+                    addMessage('system', 'Error: ' + data.error);
+                } else {
+                    addMessage('assistant', data.message);
+                    enableInput();
+                    chatStarted = true;
+                    analysisEnabled = true;
+                    updateStatus('active');
+                }
+            } catch (error) {
+                hideTyping();
+                addMessage('system', 'Connection error. Please refresh the page.');
+                updateStatus('error');
+            }
+        }
+
+        // Send message
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message || !chatStarted) return;
+
+            // Add user message
+            addMessage('user', message);
+            messageInput.value = '';
+            disableInput();
+            showTyping();
+
+            try {
+                const response = await fetch('/send_message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                hideTyping();
+
+                if (data.error) {
+                    addMessage('system', 'Error: ' + data.error);
+                } else {
+                    addMessage('assistant', data.message);
+                    
+                    // Check for crisis keywords and highlight
+                    if (containsCrisisKeywords(message)) {
+                        addMessage('system', '⚠️ Crisis indicators detected. Professional support may be needed.');
+                    }
+                }
+                
+                enableInput();
+            } catch (error) {
+                hideTyping();
+                addMessage('system', 'Connection error. Please try again.');
+                enableInput();
+            }
+        }
+
+        // Generate report
+        async function generateReport() {
+            try {
+                showTyping();
+                const response = await fetch('/generate_report');
+                const data = await response.json();
+                hideTyping();
+
+                if (data.error) {
+                    addMessage('system', 'Error generating report: ' + data.error);
+                } else {
+                    displayReport(data);
+                }
+            } catch (error) {
+                hideTyping();
+                addMessage('system', 'Error generating report. Please try again.');
+            }
+        }
+
+        // Clear session
+        async function clearSession() {
+            if (confirm('Are you sure you want to clear the session? This will remove all conversation history.')) {
+                try {
+                    await fetch('/clear_session', { method: 'POST' });
+                    
+                    // Clear UI
+                    chatMessages.innerHTML = `
+                        <div class="message assistant">
+                            Welcome! I'm an AI counselor trained in behavioral analysis. I use advanced neural networks and forensic psychology knowledge to provide supportive, crisis-aware responses. Everything you share is confidential. Click "Start Chat" to begin.
+                        </div>
+                    `;
+                    
+                    chatStarted = false;
+                    analysisEnabled = false;
+                    disableInput();
+                    updateStatus('inactive');
+                    
+                } catch (error) {
+                    addMessage('system', 'Error clearing session.');
+                }
+            }
+        }
+
+        // Add message to chat
+        function addMessage(role, content) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            
+            if (role === 'assistant' && analysisEnabled) {
+                // Add behavioral markers if detected
+                const markers = extractMarkers(content);
+                if (markers.length > 0) {
+                    content += '<br><br>' + markers.map(m => 
+                        `<span class="marker-badge ${m.severity}">${m.type}</span>`
+                    ).join(' ');
+                }
+            }
+            
+            messageDiv.innerHTML = content;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Extract behavioral markers (simplified)
+        function extractMarkers(content) {
+            const markers = [];
+            
+            if (content.toLowerCase().includes('anxiety') || content.toLowerCase().includes('worried')) {
+                markers.push({ type: 'Anxiety', severity: 'medium' });
+            }
+            if (content.toLowerCase().includes('depression') || content.toLowerCase().includes('sad')) {
+                markers.push({ type: 'Depression', severity: 'medium' });
+            }
+            if (content.toLowerCase().includes('anger') || content.toLowerCase().includes('angry')) {
+                markers.push({ type: 'Anger', severity: 'medium' });
+            }
+            
+            return markers;
+        }
+
+        // Check for crisis keywords
+        function containsCrisisKeywords(message) {
+            const crisisKeywords = [
+                'kill myself', 'hurt myself', 'suicide', 'end my life',
+                'kill someone', 'hurt someone', 'murder', 'violence'
+            ];
+            
+            const lowerMessage = message.toLowerCase();
+            return crisisKeywords.some(keyword => lowerMessage.includes(keyword));
+        }
+
+        // Display report modal
+        function displayReport(reportData) {
+            const reportContent = document.getElementById('reportContent');
+            const reportDate = document.getElementById('reportDate');
+            
+            reportDate.textContent = new Date(reportData.session_date).toLocaleString();
+            
+            let html = `
+                <div class="report-section">
+                    <h3>📊 Risk Assessment</h3>
+                    ${Object.entries(reportData.risk_assessment).map(([key, value]) => `
+                        <p><strong>${key.replace('_', ' ').toUpperCase()}:</strong> 
+                        <span class="risk-score ${getRiskClass(value)}">${(value * 100).toFixed(1)}%</span></p>
+                    `).join('')}
+                </div>
+
+                <div class="report-section">
+                    <h3>🎯 Detected Markers (${reportData.markers.length})</h3>
+                    ${reportData.markers.length > 0 ? reportData.markers.map(marker => `
+                        <div style="margin-bottom: 10px; padding: 10px; background: #f8fafc; border-radius: 8px;">
+                            <strong>${marker.type}</strong> 
+                            <span class="marker-badge ${marker.severity}">
+                                ${marker.confidence.toFixed(2)} confidence | ${marker.source}
+                            </span>
+                            <br><small>${marker.description}</small>
+                        </div>
+                    `).join('') : '<p>No significant behavioral markers detected.</p>'}
+                </div>
+
+                <div class="report-section">
+                    <h3>📋 Summary</h3>
+                    <p>${reportData.summary}</p>
+                </div>
+
+                <div class="report-section">
+                    <h3>💡 Recommendations</h3>
+                    <ul>
+                        ${reportData.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="report-section">
+                    <h3>📈 Session Statistics</h3>
+                    <p><strong>Confidence Score:</strong> ${(reportData.confidence_score * 100).toFixed(1)}%</p>
+                    <p><strong>Analysis Sources:</strong> DeBERTa Neural Network, Pattern Analysis, LLM Analysis</p>
+                    <p><strong>Knowledge Base:</strong> Forensic Psychology PDFs + Expert Knowledge</p>
+                </div>
+            `;
+            
+            reportContent.innerHTML = html;
+            reportModal.style.display = 'flex';
+        }
+
+        // Get risk class for styling
+        function getRiskClass(value) {
+            if (value >= 0.7) return 'risk-high';
+            if (value >= 0.4) return 'risk-medium';
+            return 'risk-low';
+        }
+
+        // Close report modal
+        function closeReportModal() {
+            reportModal.style.display = 'none';
+        }
+
+        // UI Helper functions
+        function showTyping() {
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTyping() {
+            typingIndicator.style.display = 'none';
+        }
+
+        function enableInput() {
+            messageInput.disabled = false;
+            sendButton.disabled = false;
+            messageInput.focus();
+        }
+
+        function disableInput() {
+            messageInput.disabled = true;
+            sendButton.disabled = true;
+        }
+
+        function updateStatus(status) {
+            const indicator = statusIndicator;
+            indicator.className = 'status-indicator';
+            
+            switch(status) {
+                case 'active':
+                    indicator.style.background = '#4ade80';
+                    break;
+                case 'processing':
+                    indicator.style.background = '#fbbf24';
+                    break;
+                case 'error':
+                    indicator.style.background = '#ef4444';
+                    break;
+                default:
+                    indicator.style.background = '#64748b';
+            }
+        }
+
+        // Auto-resize textarea
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        // Enter to send (Shift+Enter for new line)
+        messageInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Event listeners
+        sendButton.addEventListener('click', sendMessage);
+        reportButton.addEventListener('click', generateReport);
+        clearButton.addEventListener('click', clearSession);
+
+        // Close modal when clicking outside
+        reportModal.addEventListener('click', function(e) {
+            if (e.target === reportModal) {
+                closeReportModal();
+            }
+        });
+
+        // Initialize on page load
+        window.addEventListener('load', function() {
+            // Add start button
+            const startButton = document.createElement('button');
+            startButton.textContent = '🚀 Start Chat';
+            startButton.className = 'report-button';
+            startButton.style.width = '100%';
+            startButton.onclick = initializeChat;
+            
+            const controls = document.querySelector('.controls');
+            controls.insertBefore(startButton, controls.firstChild);
+        });
+
+        // Auto-scroll to bottom
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Add some helpful information
+        console.log(`
+🧠 INTEGRATED BEHAVIORAL PROFILING CHATBOT
+==========================================
+Features:
+✓ DeBERTa neural network for precise marker detection
+✓ RAG-enhanced knowledge retrieval from forensic psychology PDFs
+✓ Crisis-aware response generation with LLM
+✓ Real-time behavioral analysis and profiling
+✓ Comprehensive reporting with confidence scores
+
+Technical Stack:
+- Frontend: HTML5, CSS3, JavaScript
+- Backend: Flask, PyTorch, LangChain
+- AI Models: DeBERTa transformer, Ollama LLM
+- Knowledge: Vector database with forensic psychology PDFs
+
+Usage:
+1. Click "Start Chat" to begin
+2. Share your thoughts and feelings naturally
+3. Receive supportive, expert-informed responses
+4. Generate comprehensive behavioral profile reports
+5. Clear session to start fresh
+
+The system automatically detects crisis situations and provides appropriate responses.
+All analysis is based on established forensic psychology principles and clinical best practices.
+        `);
+    </script>
+</body>
+</html>

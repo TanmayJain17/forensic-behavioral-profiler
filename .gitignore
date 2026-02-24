@@ -1,0 +1,47 @@
+# Python cache / environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.env
+
+# Model artifacts (large)
+*.pt
+*.pth
+*.pkl
+*.bin
+
+# Data and generated knowledge stores
+knowledge_base/
+chroma_db/
+pdfs/
+*.pdf
+
+# Logs
+logs/
+*.log
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# LaTeX artifacts
+*.aux
+*.fls
+*.fdb_latexmk
+*.out
+*.synctex.gz
+
+# Local/editor/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files and screenshots
+*.tmp
+y.txt
+Screenshot*.png
